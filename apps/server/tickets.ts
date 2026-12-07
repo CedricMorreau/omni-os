@@ -126,7 +126,7 @@ export function moveTicket(threadId: string, to: number) {
   if (t.stage === 2 && !t.plan_ok) throw new TicketError(`${t.ref} needs plan approval from the user before it leaves ${stageName(2)}`, 409);
   if (t.route.includes(CLIENT) && to >= DEPLOY && !t.client_ok) throw new TicketError(`${t.ref} needs client approval, or the user waives it, before ${stageName(DEPLOY)}`, 409);
   if (t.stage === DEPLOY && !t.go_ok) throw new TicketError(`${t.ref} needs the user's go before the deploy is done`, 409);
-  return tickets.update(threadId, { stage: to, stage_at: now(), draft_kind: null, draft: null, role: null, waiting_on: null, waiting_at: null });
+  return tickets.update(threadId, { stage: to, stage_at: now(), role: null, waiting_on: null, waiting_at: null });
 }
 
 const checkStages = (stages: number[]) => {

@@ -107,6 +107,12 @@ describe('routes', () => {
     expect(T.moveTicket(id, 5).stage).toBe(5);
   });
 
+  it('keeps the draft on a stage move, so a QA note written just before the move stays in the panel', async () => {
+    const id = await routed([3, 4, 10]);
+    T.saveDraft(id, 'qa', 'Live on the store.');
+    expect(T.moveTicket(id, 4)).toMatchObject({ stage: 4, draft_kind: 'qa', draft: 'Live on the store.' });
+  });
+
   it('refuses an empty route or a stage outside 1 to 10', async () => {
     const { thread_id: id } = await local();
     expect(() => T.setRoute(id, [])).toThrow(/one or more stages/);

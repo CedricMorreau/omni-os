@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { taskHost } from '../../api.ts';
 import { href, startNewThread, useRoute } from '../../router.ts';
 import { useApp } from '../../store.tsx';
+import { pinnedRows } from '../../pins.ts';
 import type { ListMode } from '../../rail-model.ts';
 import { DEFAULT_FOLDER_NAME, draftKey, freeName, useFolders } from '../../folders.tsx';
 import { Icon, IconButton, Kbd } from '../ui.tsx';
@@ -115,12 +116,13 @@ function InboxList({ onSearch }: { onSearch: () => void }) {
 
 function ChannelList({ id }: { id: string }) {
   const route = useRoute();
-  const { channel, openThread, tasks } = useApp();
+  const { channel, openThread, tasks, pinned } = useApp();
   const folders = useFolders();
   const c = channel(id);
   const openId = route.name === 'thread' ? route.id : null;
   const open = c && openThread && openThread.id === openId && openThread.channel_id === c.id ? openThread : null;
-  const threads = c ? channelThreads(c, open, c.id) : [];
+  const pins = c ? pinnedRows(pinned, open).filter((t) => t.channel_id === c.id) : [];
+  const threads = c ? channelThreads(c, open, c.id).filter((t) => !pins.some((p) => p.id === t.id)) : [];
   const folderList = c ? channelFolders(c, open) : [];
   if (!c) return <PanelHeader title={id === 'conductor' ? 'Conductor' : id} />;
   const name = c.id === 'conductor' ? 'Conductor' : c.name;
@@ -142,6 +144,14 @@ function ChannelList({ id }: { id: string }) {
       </div>
       <PanelScroll>
         <div className="space-y-4">
+          {pins.length > 0 && (
+            <div>
+              <div className="caption px-3 pt-1 pb-2">Pinned</div>
+              <div className="space-y-px">
+                {pins.map((t) => <ChannelThreadEntry key={t.id} t={t} active={t.id === openId} tasks={agents(t.id)} flush />)}
+              </div>
+            </div>
+          )}
           {(folderList.length > 0 || folders.editing === draftKey(c.id)) && (
             <div>
               <div className="caption px-3 pt-1 pb-2">Folders</div>
@@ -176,6 +186,9 @@ function ChannelList({ id }: { id: string }) {
           </div>
         </div>
       </PanelScroll>
+      <div className="px-3 pt-1 pb-3">
+        <UsageCard />
+      </div>
     </>
   );
 }

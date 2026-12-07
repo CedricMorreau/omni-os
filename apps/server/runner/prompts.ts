@@ -185,6 +185,9 @@ export function buildSystemPrompt(thread: Thread, channel: Channel, role?: CrewR
       ? 'Omni does not copy Keychain secrets onto this server. Never print, echo or write secret values anywhere.'
       : 'Channel and global secrets are already in your environment as variables. Never print, echo or write their values anywhere.',
     '',
+    '## Docs',
+    'Before you answer from a library, platform or API doc, find the version this project uses: the lock file, package.json, wrangler.toml and its compatibility_date, theme or API version settings. Read the official docs for that version, not your memory. Name the version and link the page you used. When the project is behind the latest version and that changes the answer, say so.',
+    '',
     '## Reply',
     'Your final message is what gets shown and reported. Lead with the outcome, keep it short, bullets over prose.',
     'Omni renders standard GitHub-flavored Markdown, not Slack mrkdwn. Bold is **double asterisks**, italics are _underscores_, section titles are ## headings, tables are pipe tables, links are [label](url). Start every numbered item on its own line. This overrides any Slack or terminal formatting rule from a project CLAUDE.md or rules file.',
