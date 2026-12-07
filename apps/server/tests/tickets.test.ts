@@ -198,6 +198,12 @@ describe('badges', () => {
     expect(T.listTickets().some((t) => t.thread_id === id)).toBe(false);
     expect(T.listTickets({ closed: true }).find((t) => t.thread_id === id)?.badge).toBe('closed');
   });
+
+  it('hides the ticket of an archived thread', async () => {
+    const id = await routed([3, 10]);
+    db.threads.update(id, { archived: 1 });
+    expect(T.listTickets().some((t) => t.thread_id === id)).toBe(false);
+  });
 });
 
 describe('roles per stage', () => {

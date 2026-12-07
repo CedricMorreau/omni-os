@@ -255,7 +255,7 @@ export function listTickets(opts: { channel?: string; closed?: boolean } = {}) {
   const blockers = new Map(needsYou().items.map((i) => [i.thread.id, i.blockers]));
   return tickets
     .all()
-    .filter((t) => (!opts.channel || t.channel_id === opts.channel) && (opts.closed || !t.closed_at))
+    .filter((t) => (!opts.channel || t.channel_id === opts.channel) && (opts.closed || (!t.closed_at && !threads.get(t.thread_id)?.archived)))
     .map((t) => ticketView(t, threads.get(t.thread_id), blockers.get(t.thread_id) ?? []))
     .sort((a, b) => BADGES.indexOf(a.badge) - BADGES.indexOf(b.badge) || b.updated_at.localeCompare(a.updated_at));
 }
